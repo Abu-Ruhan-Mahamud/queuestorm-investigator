@@ -1,0 +1,74 @@
+# =============================================================================
+# QueueStorm Investigator — docker compose
+#
+# Usage:
+#   docker compose up --build        # build the image and start the service
+#   docker compose up -d             # detached
+#   docker compose down              # stop + remove container
+#   docker compose logs -f qsi       # tail logs
+#
+# Verifies:
+#   curl http://127.0.0.1:8000/health
+#   open  http://127.0.0.1:8000/docs
+# =============================================================================
+
+services:
+  qsi:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: queuestorm-investigator:latest
+    container_name: qsi
+    restart: unless-stopped
+
+    ports:
+      - "8000:8000"
+
+    # Pull runtime knobs from .env (see .env.example for the full list).
+    # Falls back to sane defaults baked into the image if .env is absent.
+    env_file:
+      - path: ./.env
+        required: false
+
+    environment:
+      # Explicit overrides win over .env so the compose deploy is reproducible
+      # without committing a secrets file.
+      HOST: "0.0.0.0"
+      PORT: "8000"
+      LOG_LEVEL: "info"
+
+    # The image already has a HEALTHCHECK (curl /health); surfacing it here
+    # makes `docker compose ps` show the (healthy) status in real time.
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+    # Stateless service — no volumes required.
+    # Uncomment the next block if you want logs to survive container restarts.
+    # volumes:
+    #   - qsi-logs:/var/log/qsi
+
+    # Drop privileges even inside the container as a second line of defence.
+    security_opt:
+      - no-new-privileges:true
+
+    # Keep the image lean — no need for /tmp persistence across restarts.
+    tmpfs:
+      - /tmp:size=64m
+
+    # Resource ceiling for a single replica.  Tune to your box.
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+        reservations:
+          cpus: "0.25"
+          memory: 128M
+
+# Uncomment if you enabled the named volume above.
+# volumes:
+#   qsi-logs:

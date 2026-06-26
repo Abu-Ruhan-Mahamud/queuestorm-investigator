@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv-*/
+
+# Pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Env / secrets — keep .env.example, ignore real .env
+.env
+.env.*
+!.env.example
+
+# Docker
+docker-compose.override.yml
+
+# Ephemeral smoke / curl fixtures (regenerated on demand)
+last_e2e.json
+sample_output.json
+smoke_output.txt
+run_smoke.bat
+_smoke_one.json
+_smoke_run.txt
+
+# PDF scratch dirs used during dev
+pdfs/
+tmp_pdf/
+_safety_extract.py

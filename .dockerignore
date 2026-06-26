@@ -1,0 +1,45 @@
+# VCS / IDE
+.git/
+.gitignore
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+*.egg-info/
+
+# Virtualenvs
+.venv/
+venv/
+env/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Local artefacts that should NOT ship in the image
+pdfs/
+tmp_pdf/
+last_e2e.json
+sample_output.json
+smoke_output.txt
+run_smoke.bat
+_safety_extract.py
+
+# Tests are not run inside the runtime image
+tests/
+
+# Secrets & sample packs (kept on host)
+.env
+.env.*
+*.local
+
+# Docs are for humans, not the container
+*.md
